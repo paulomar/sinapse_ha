@@ -23,8 +23,7 @@ class _FakeDeviceSecurity1:
         self._priv = x25519.X25519PrivateKey.generate()
         self._pub = self._priv.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw)
         self._random = b"\xaa" * 16
-        self._enc: Any = None
-        self._dec: Any = None
+        self._ctx: Any = None
         self.props: list[tuple[str, int, int, bytes]] = [
             ("config", 1, 1, b'{"node_id":"spa-1"}'),
             ("params", 2, 3, b'{"SPA":{"Power":false}}'),
@@ -42,8 +41,7 @@ class _FakeDeviceSecurity1:
                 pop_hash = hashlib.sha256(self._pop.encode("utf-8")).digest()
                 shared = bytes(a ^ b for a, b in zip(shared, pop_hash))
             cipher = Cipher(algorithms.AES(shared), modes.CTR(self._random))
-            self._enc = cipher.encryptor()
-            self._dec = cipher.decryptor()
+            self._ctx = cipher.encryptor()
 
             resp = session_pb2.SessionData()
             resp.sec_ver = session_pb2.SecScheme1
@@ -54,7 +52,7 @@ class _FakeDeviceSecurity1:
             return resp.SerializeToString()
 
         if req.sec1.msg == sec1_pb2.Session_Command1:
-            decrypted_pub = self._dec.update(bytes(req.sec1.sc1.client_verify_data))
+            decrypted_pub = self._ctx.update(bytes(req.sec1.sc1.client_verify_data))
             resp = session_pb2.SessionData()
             resp.sec_ver = session_pb2.SecScheme1
             resp.sec1.msg = sec1_pb2.Session_Response1
@@ -62,14 +60,14 @@ class _FakeDeviceSecurity1:
                 resp.sec1.sr1.status = constants_pb2.CryptoError
             else:
                 resp.sec1.sr1.status = constants_pb2.Success
-                resp.sec1.sr1.device_verify_data = self._enc.update(self._client_pub)
+                resp.sec1.sr1.device_verify_data = self._ctx.update(self._client_pub)
             return resp.SerializeToString()
 
         raise AssertionError("Unexpected session message")
 
     def handle_control(self, encrypted_req: bytes) -> bytes:
         req = esp_local_ctrl_pb2.LocalCtrlMessage()
-        req.ParseFromString(self._dec.update(encrypted_req))
+        req.ParseFromString(self._ctx.update(encrypted_req))
 
         resp = esp_local_ctrl_pb2.LocalCtrlMessage()
         if req.msg == esp_local_ctrl_pb2.TypeCmdGetPropertyCount:
@@ -94,7 +92,7 @@ class _FakeDeviceSecurity1:
             resp.msg = esp_local_ctrl_pb2.TypeRespSetPropertyValues
             resp.resp_set_prop_vals.status = constants_pb2.Success
 
-        return self._enc.update(resp.SerializeToString())
+        return self._ctx.update(resp.SerializeToString())
 
 
 class _FakeHttpResponse:

@@ -34,8 +34,7 @@ class Security1:
             Encoding.Raw,
             PublicFormat.Raw,
         )
-        self._enc: CipherContext | None = None
-        self._dec: CipherContext | None = None
+        self._ctx: CipherContext | None = None
 
     @property
     def is_established(self) -> bool:
@@ -65,15 +64,15 @@ class Security1:
 
     def encrypt(self, data: bytes) -> bytes:
         """Encrypt a payload using the established AES-CTR stream."""
-        if self._enc is None or not self.is_established:
+        if self._ctx is None or not self.is_established:
             raise SecurityError("Security1 session is not established.")
-        return self._enc.update(data)
+        return self._ctx.update(data)
 
     def decrypt(self, data: bytes) -> bytes:
         """Decrypt a payload using the established AES-CTR stream."""
-        if self._dec is None or not self.is_established:
+        if self._ctx is None or not self.is_established:
             raise SecurityError("Security1 session is not established.")
-        return self._dec.update(data)
+        return self._ctx.update(data)
 
     def _build_setup0_request(self) -> bytes:
         req = session_pb2.SessionData()
@@ -103,13 +102,12 @@ class Security1:
             shared_key = bytes(a ^ b for a, b in zip(shared_key, pop_hash))
 
         cipher = Cipher(algorithms.AES(shared_key), modes.CTR(device_random))
-        self._enc = cipher.encryptor()
-        self._dec = cipher.decryptor()
+        self._ctx = cipher.encryptor()
 
         req = session_pb2.SessionData()
         req.sec_ver = session_pb2.SecScheme1
         req.sec1.msg = sec1_pb2.Session_Command1
-        req.sec1.sc1.client_verify_data = self._enc.update(device_pub)
+        req.sec1.sc1.client_verify_data = self._ctx.update(device_pub)
         return req.SerializeToString()
 
     def _handle_setup1_response(self, response_data: bytes) -> None:
@@ -122,7 +120,7 @@ class Security1:
         if sr1.status != constants_pb2.Success:
             raise SecurityError(f"Device rejected Security1 step 1 with status {sr1.status}.")
 
-        assert self._dec is not None
-        decrypted_verify = self._dec.update(bytes(sr1.device_verify_data))
+        assert self._ctx is not None
+        decrypted_verify = self._ctx.update(bytes(sr1.device_verify_data))
         if decrypted_verify != self._client_pub:
             raise SecurityError("Security1 verification failed (invalid PoP or tampered handshake).")
