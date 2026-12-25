@@ -1,0 +1,19 @@
+// Copyright 2018 Espressif Systems (Shanghai) PTE LTD
+// Licensed under the Apache License, Version 2.0
+
+syntax = "proto3";
+
+import "sinapse_cli/proto/sec1.proto";
+
+enum SecSchemeVersion {
+    SecScheme0 = 0;
+    SecScheme1 = 1;
+    SecScheme2 = 2;
+}
+
+message SessionData {
+    SecSchemeVersion sec_ver = 2;
+    oneof proto {
+        Sec1Payload sec1 = 11;
+    }
+}

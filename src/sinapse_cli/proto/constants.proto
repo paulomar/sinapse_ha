@@ -1,0 +1,15 @@
+// Copyright 2018 Espressif Systems (Shanghai) PTE LTD
+// Licensed under the Apache License, Version 2.0
+
+syntax = "proto3";
+
+enum Status {
+    Success = 0;
+    InvalidSecScheme = 1;
+    InvalidProto = 2;
+    TooManySessions = 3;
+    InvalidArgument = 4;
+    InternalError = 5;
+    CryptoError = 6;
+    InvalidSession = 7;
+}
