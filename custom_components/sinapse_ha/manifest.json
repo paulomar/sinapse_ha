@@ -1,0 +1,16 @@
+{
+  "domain": "sinapse_ha",
+  "name": "Sinapse Home Spa",
+  "codeowners": ["@paulomar"],
+  "config_flow": true,
+  "documentation": "https://github.com/paulomar/sinapse_ha",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/paulomar/sinapse_ha/issues",
+  "requirements": [],
+  "version": "0.1.0",
+  "zeroconf": [
+    {
+      "type": "_esp_local_ctrl._tcp.local."
+    }
+  ]
+}
