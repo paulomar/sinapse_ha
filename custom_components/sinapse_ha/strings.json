@@ -1,0 +1,62 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to Sinapse Home",
+        "description": "Enter your Sinapse Home app credentials to retrieve your spa's local control key (PoP). Your password is never stored.",
+        "data": {
+          "email": "Email",
+          "password": "Password",
+          "host": "Spa IP address (optional if mDNS is available)",
+          "port": "Port"
+        }
+      },
+      "select_node": {
+        "title": "Select Spa Controller",
+        "description": "Multiple spas were found on your account. Choose which one to add.",
+        "data": {
+          "node_id": "Spa"
+        }
+      },
+      "zeroconf_confirm": {
+        "title": "Discovered Sinapse Home Spa",
+        "description": "A Sinapse spa controller was discovered at {host}:{port}. Sign in once to retrieve its local control key (PoP).",
+        "data": {
+          "email": "Email",
+          "password": "Password"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Re-authenticate Sinapse Home",
+        "description": "Sign in to refresh the local control key (PoP) or update the spa IP address.",
+        "data": {
+          "email": "Email",
+          "password": "Password",
+          "host": "Spa IP address",
+          "port": "Port"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Invalid Sinapse Home email or password.",
+      "cannot_connect": "Failed to connect locally to the spa controller. Check IP/port and PoP.",
+      "no_nodes": "No spa controllers with Local Control were found on this account.",
+      "unknown": "Unexpected error."
+    },
+    "abort": {
+      "already_configured": "This spa controller is already configured.",
+      "reauth_successful": "Re-authentication succeeded."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Sinapse Home Spa Options",
+        "data": {
+          "host": "Spa IP address",
+          "port": "Port"
+        }
+      }
+    }
+  }
+}

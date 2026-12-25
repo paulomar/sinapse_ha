@@ -16,6 +16,8 @@ venv/
 .env
 *.json
 !openspec/**/*.json
+!hacs.json
+!custom_components/**/*.json
 sinapse_nodes.json
 
 # IDE / OS
